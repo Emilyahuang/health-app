@@ -1,0 +1,3363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>心血管健康管理</title>
+<meta name="theme-color" content="#faf8f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="心血管健康">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  :root {
+    --bg: #faf8f3;
+    --bg-card: #ffffff;
+    --bg-soft: #f3f0e8;
+    --ink: #1a2e1f;
+    --ink-soft: #5a6b5f;
+    --ink-light: #8a9690;
+    --accent: #2d5f3f;
+    --accent-light: #d4e4d8;
+    --accent-bright: #4a8c5f;
+    --warm: #c4855e;
+    --warm-light: #f5e6d8;
+    --warn: #c47a3a;
+    --water: #5b9bb5;
+    --water-light: #d6e8ef;
+    --rose: #c47591;
+    --rose-light: #f5dde4;
+    --moon: #6b6391;
+    --moon-light: #e3dff0;
+    --line: #e8e3d8;
+    --shadow: 0 1px 3px rgba(45, 95, 63, 0.04), 0 4px 16px rgba(45, 95, 63, 0.06);
+    --shadow-lg: 0 4px 12px rgba(45, 95, 63, 0.08), 0 12px 32px rgba(45, 95, 63, 0.1);
+  }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 90px;
+    overflow-x: hidden;
+    font-feature-settings: 'ss01', 'cv01';
+  }
+  
+  /* HEADER */
+  .app-header {
+    padding: 24px 20px 16px;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--line);
+  }
+  
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  
+  .app-title {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+  }
+  
+  .date-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  
+  .header-subtitle {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  
+  /* NAV TABS */
+  .nav-tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    border-top: 1px solid var(--line);
+    display: flex;
+    z-index: 100;
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  }
+  
+  .nav-tab {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 8px 2px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink-light);
+    transition: color 0.2s;
+  }
+  
+  .nav-tab.active { color: var(--accent); }
+  
+  .nav-tab svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.8;
+  }
+  
+  .nav-tab span {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  
+  /* PAGES */
+  .page {
+    display: none;
+    padding: 20px;
+    animation: fadeIn 0.3s;
+  }
+  
+  .page.active { display: block; }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .greeting {
+    margin-bottom: 20px;
+  }
+  
+  .greeting h2 {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.8px;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  
+  .greeting p {
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  
+  /* Score circle */
+  .score-card {
+    background: var(--bg-card);
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    text-align: center;
+    border: 1px solid var(--line);
+  }
+  
+  .score-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  
+  .score-circle {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 10px;
+    position: relative;
+  }
+  
+  .score-circle svg {
+    transform: rotate(-90deg);
+    width: 100%;
+    height: 100%;
+  }
+  
+  .score-bg {
+    fill: none;
+    stroke: var(--bg-soft);
+    stroke-width: 12;
+  }
+  
+  .score-fg {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.8s ease-out;
+  }
+  
+  .score-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  
+  .score-num {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  
+  .score-total {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  
+  .score-msg {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 10px;
+    font-style: italic;
+  }
+  
+  /* Quick stats */
+  .quick-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  
+  .quick-stat {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  
+  .quick-stat.full { grid-column: 1 / -1; }
+  
+  .stat-label {
+    font-size: 10px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  
+  .stat-value {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.5px;
+  }
+  
+  .stat-unit {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-weight: 500;
+    margin-left: 2px;
+  }
+  
+  .stat-trend {
+    font-size: 11px;
+    margin-top: 4px;
+    color: var(--ink-soft);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  
+  .stat-trend.down { color: var(--accent-bright); }
+  .stat-trend.up { color: var(--warn); }
+  
+  /* Section heading */
+  .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 20px 0 12px;
+  }
+  
+  .section-heading h3 {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+  
+  /* Checklist */
+  .checklist {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  
+  .check-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 10px;
+    gap: 12px;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: background 0.2s;
+  }
+  
+  .check-item:hover { background: var(--bg-soft); }
+  
+  .check-box {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--line);
+    border-radius: 7px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  
+  .check-item.done .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  
+  .check-box svg {
+    width: 14px;
+    height: 14px;
+    color: white;
+    opacity: 0;
+  }
+  
+  .check-item.done .check-box svg { opacity: 1; }
+  
+  .check-label {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+  .check-item.done .check-label {
+    color: var(--ink-light);
+    text-decoration: line-through;
+  }
+  
+  .check-meta {
+    font-size: 11px;
+    color: var(--ink-light);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  
+  /* ============ WATER TRACKER ============ */
+  .water-card {
+    background: linear-gradient(135deg, #f0f7fa 0%, #e2eef3 100%);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--water-light);
+  }
+  
+  .water-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  
+  .water-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .water-emoji {
+    font-size: 22px;
+  }
+  
+  .water-title {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  
+  .water-count {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    color: var(--water);
+    font-weight: 700;
+  }
+  
+  .water-glasses {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  
+  .glass {
+    aspect-ratio: 1/1.4;
+    border: 2px solid var(--water);
+    border-radius: 4px 4px 8px 8px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    background: white;
+    transition: all 0.2s;
+  }
+  
+  .glass.filled {
+    background: linear-gradient(to top, var(--water) 0%, var(--water) 85%, transparent 85%);
+  }
+  
+  .glass.filled::after {
+    content: '';
+    position: absolute;
+    top: 10%;
+    left: 0;
+    right: 0;
+    height: 5%;
+    background: var(--water);
+    border-radius: 50%;
+    opacity: 0.3;
+  }
+  
+  .water-controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  
+  .water-btn {
+    background: white;
+    border: 1px solid var(--water);
+    color: var(--water);
+    padding: 8px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  
+  .water-btn.primary {
+    background: var(--water);
+    color: white;
+  }
+  
+  .water-info {
+    font-size: 11px;
+    color: var(--water);
+    text-align: center;
+    margin-top: 10px;
+    font-style: italic;
+  }
+  
+  /* ============ SLEEP CARD ============ */
+  .sleep-card {
+    background: linear-gradient(135deg, #f3f0fa 0%, #e8e3f0 100%);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--moon-light);
+  }
+  
+  .sleep-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  
+  .sleep-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .sleep-emoji { font-size: 22px; }
+  
+  .sleep-title {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  
+  .sleep-display {
+    text-align: center;
+    padding: 6px 0 12px;
+  }
+  
+  .sleep-times {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  
+  .sleep-time-block {
+    text-align: center;
+  }
+  
+  .sleep-time-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--moon);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  
+  .sleep-time-value {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+  }
+  
+  .sleep-time-value.empty {
+    color: var(--ink-light);
+    font-style: italic;
+    font-size: 18px;
+  }
+  
+  .sleep-arrow {
+    color: var(--moon);
+    font-size: 18px;
+  }
+  
+  .sleep-duration {
+    display: inline-block;
+    background: white;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: var(--moon);
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  
+  .sleep-duration.warn { color: var(--warn); }
+  .sleep-duration.good { color: var(--accent-bright); }
+  
+  .sleep-quick-buttons {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  
+  .sleep-quick-btn {
+    flex: 1;
+    background: white;
+    border: 1px solid var(--moon-light);
+    color: var(--moon);
+    padding: 8px 4px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  
+  .sleep-quick-btn:active { transform: scale(0.97); }
+  
+  .sleep-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  
+  .sleep-input-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .sleep-input-field label {
+    font-size: 10px;
+    color: var(--moon);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    text-align: center;
+  }
+  
+  .sleep-input-field input {
+    background: white;
+    border: 1px solid var(--moon-light);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-align: center;
+    color: var(--ink);
+    font-weight: 600;
+    -webkit-appearance: none;
+  }
+  
+  .sleep-input-field input:focus {
+    outline: none;
+    border-color: var(--moon);
+  }
+  
+  .sleep-save-btn {
+    width: 100%;
+    background: var(--moon);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  
+  .sleep-info {
+    font-size: 11px;
+    color: var(--moon);
+    text-align: center;
+    margin-top: 8px;
+    font-style: italic;
+  }
+  
+  .sleep-week-bars {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 50px;
+    gap: 4px;
+    margin-top: 12px;
+  }
+  
+  .sleep-week-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .sleep-week-bar {
+    width: 100%;
+    background: var(--moon-light);
+    border-radius: 4px 4px 0 0;
+    min-height: 3px;
+    position: relative;
+  }
+  
+  .sleep-week-bar.logged { background: var(--moon); }
+  .sleep-week-bar.short { background: var(--warn); }
+  .sleep-week-bar.good { background: var(--accent-bright); }
+  
+  .sleep-week-day {
+    font-size: 9px;
+    color: var(--ink-light);
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  
+  .sleep-week-day.today { color: var(--moon); }
+  
+  /* Food sections (meal page) */
+  .food-section {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  
+  .food-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  
+  .food-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .food-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  
+  .food-section-name {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  
+  .food-progress {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  
+  .food-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  
+  .food-tag {
+    background: var(--bg-soft);
+    border: 1px solid transparent;
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  
+  .food-tag.selected {
+    background: var(--accent);
+    color: white;
+  }
+  
+  .food-tag.warning.selected {
+    background: var(--warn);
+  }
+  
+  /* Meal suggestion */
+  .suggestion-card {
+    background: linear-gradient(135deg, #fffbf3 0%, #f8f0e1 100%);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--warm-light);
+    position: relative;
+  }
+  
+  .suggestion-card::before {
+    content: '✦';
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    color: var(--warm);
+    font-size: 18px;
+  }
+  
+  .suggestion-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--warm);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  
+  .suggestion-title {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  
+  .suggestion-meal {
+    font-size: 13px;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  
+  .suggestion-meal strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  
+  /* Exercise */
+  .exercise-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  
+  .exercise-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    text-align: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  
+  .exercise-card.logged {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
+  
+  .exercise-emoji {
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+  
+  .exercise-name {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  
+  .exercise-desc {
+    font-size: 11px;
+    color: var(--ink-light);
+  }
+  
+  /* Week bars */
+  .week-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  
+  .week-bars {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 80px;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  
+  .week-bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .week-bar {
+    width: 100%;
+    background: var(--accent-light);
+    border-radius: 6px 6px 0 0;
+    min-height: 4px;
+    transition: height 0.5s ease-out;
+  }
+  
+  .week-bar.has-exercise { background: var(--accent); }
+  
+  .week-day {
+    font-size: 10px;
+    color: var(--ink-light);
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  
+  .week-day.today { color: var(--accent); }
+  
+  /* ============ SUPPLEMENTS ============ */
+  .supplement-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  
+  .supplement-card.low {
+    border-left: 4px solid var(--warn);
+  }
+  
+  .supplement-card.empty {
+    border-left: 4px solid #c44a4a;
+  }
+  
+  .supplement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  
+  .supplement-info {
+    flex: 1;
+  }
+  
+  .supplement-name {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  
+  .supplement-dose {
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  
+  .supplement-delete {
+    background: none;
+    border: none;
+    color: var(--ink-light);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  
+  .supplement-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  
+  .supplement-stat {
+    background: var(--bg-soft);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  
+  .supplement-stat-label {
+    font-size: 10px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  
+  .supplement-stat-value {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  
+  .supplement-stat-value.warn { color: var(--warn); }
+  .supplement-stat-value.danger { color: #c44a4a; }
+  
+  .supplement-bar {
+    height: 6px;
+    background: var(--bg-soft);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  
+  .supplement-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 100px;
+    transition: width 0.5s;
+  }
+  
+  .supplement-bar-fill.warn { background: var(--warn); }
+  .supplement-bar-fill.danger { background: #c44a4a; }
+  
+  .supplement-actions {
+    display: flex;
+    gap: 8px;
+  }
+  
+  .sup-btn {
+    flex: 1;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  
+  .sup-btn.primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  
+  .add-supplement-btn {
+    width: 100%;
+    background: var(--bg-card);
+    border: 2px dashed var(--line);
+    color: var(--ink-soft);
+    padding: 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: 12px;
+  }
+  
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 46, 31, 0.5);
+    z-index: 150;
+    display: none;
+    align-items: flex-end;
+    backdrop-filter: blur(4px);
+  }
+  
+  .modal-bg.show {
+    display: flex;
+  }
+  
+  .modal {
+    background: var(--bg-card);
+    width: 100%;
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px max(20px, env(safe-area-inset-bottom));
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s;
+  }
+  
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  
+  .modal-title {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  
+  .modal-field {
+    margin-bottom: 14px;
+  }
+  
+  .modal-field label {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  
+  .modal-field input, .modal-field select {
+    width: 100%;
+    background: var(--bg-soft);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--ink);
+    -webkit-appearance: none;
+  }
+  
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  
+  .modal-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    border: none;
+  }
+  
+  .modal-btn.cancel {
+    background: var(--bg-soft);
+    color: var(--ink-soft);
+  }
+  
+  .modal-btn.confirm {
+    background: var(--accent);
+    color: white;
+  }
+  
+  /* ============ MENSTRUAL CYCLE ============ */
+  .cycle-summary-card {
+    background: linear-gradient(135deg, #fef5f7 0%, #fae8ee 100%);
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 14px;
+    border: 1px solid var(--rose-light);
+  }
+  
+  .cycle-summary-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  
+  .cycle-summary-block {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  
+  .cycle-block-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--rose);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  
+  .cycle-block-value {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink);
+  }
+  
+  .cycle-block-unit {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-family: inherit;
+    margin-left: 2px;
+  }
+  
+  .cycle-block-sub {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  
+  .cycle-phase-badge {
+    text-align: center;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+  }
+  
+  .cycle-phase-name {
+    font-size: 14px;
+    color: var(--rose);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  
+  .cycle-phase-tip {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-style: italic;
+    line-height: 1.4;
+  }
+  
+  .cycle-no-data {
+    text-align: center;
+    padding: 24px 0;
+  }
+  
+  .cycle-empty-msg {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  
+  /* ============ CALENDAR ============ */
+  .calendar-card {
+    background: var(--bg-card);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  
+  .calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  
+  .calendar-nav-btn {
+    background: var(--bg-soft);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+  }
+  
+  .calendar-nav-btn:active { transform: scale(0.92); }
+  
+  .calendar-title {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  
+  .calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  
+  .calendar-weekday {
+    text-align: center;
+    font-size: 10px;
+    color: var(--ink-light);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 0;
+  }
+  
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  
+  .calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  
+  .calendar-day.empty {
+    cursor: default;
+    pointer-events: none;
+  }
+  
+  .calendar-day.other-month {
+    color: var(--ink-light);
+    opacity: 0.3;
+  }
+  
+  .calendar-day:not(.empty):active {
+    transform: scale(0.9);
+  }
+  
+  /* Day states */
+  .calendar-day.today {
+    box-shadow: inset 0 0 0 2px var(--ink);
+    font-weight: 700;
+  }
+  
+  /* Period - solid rose */
+  .calendar-day.period {
+    background: var(--rose);
+    color: white;
+    font-weight: 700;
+  }
+  
+  /* Predicted period - dashed border */
+  .calendar-day.predicted-period {
+    background: var(--rose-light);
+    color: var(--rose);
+    border: 2px dashed var(--rose);
+    font-weight: 600;
+  }
+  
+  /* Fertile window - green tint */
+  .calendar-day.fertile {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  
+  /* Ovulation day - solid green */
+  .calendar-day.ovulation {
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+  }
+  
+  .calendar-day.ovulation::after {
+    content: '✦';
+    position: absolute;
+    top: 1px;
+    right: 4px;
+    font-size: 8px;
+  }
+  
+  /* Calendar legend */
+  .calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    justify-content: center;
+  }
+  
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  
+  .legend-dot.period { background: var(--rose); }
+  .legend-dot.predicted { background: var(--rose-light); border: 2px dashed var(--rose); box-sizing: border-box; }
+  .legend-dot.fertile { background: var(--accent-light); }
+  .legend-dot.ovulation { background: var(--accent); }
+  
+  /* Prediction card */
+  .prediction-card {
+    background: linear-gradient(135deg, #fef9f5 0%, #fce8de 100%);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--warm-light);
+  }
+  
+  .prediction-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--warm);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  
+  .prediction-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .prediction-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+  
+  .prediction-icon {
+    font-size: 18px;
+    margin-right: 10px;
+  }
+  
+  .prediction-text {
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+  
+  .prediction-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  
+  .prediction-date {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  
+  .prediction-days {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-left: 4px;
+  }
+  
+  .prediction-warn {
+    font-size: 11px;
+    color: var(--warn);
+    margin-top: 10px;
+    text-align: center;
+    font-style: italic;
+  }
+  
+  /* Cycle history */
+  .cycle-history {
+    margin-top: 16px;
+  }
+  
+  .cycle-history-title {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  
+  .cycle-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+    border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  
+  .cycle-delete {
+    background: none;
+    border: none;
+    color: var(--ink-light);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px 8px;
+  }
+  
+  .cycle-fibroid-tip {
+    background: var(--accent-light);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    border-left: 3px solid var(--accent);
+  }
+  
+  .cycle-fibroid-tip strong {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  
+  /* TRACK PAGE */
+  .input-group {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  
+  .input-group h4 {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  
+  .input-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .input-field.full { grid-column: 1 / -1; }
+  
+  .input-field label {
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  
+  .input-field input {
+    background: var(--bg-soft);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--ink);
+    -webkit-appearance: none;
+  }
+  
+  .input-field input:focus {
+    outline: none;
+    background: white;
+    border-color: var(--accent);
+  }
+  
+  .save-btn {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+    font-family: inherit;
+  }
+  
+  /* Chart */
+  .chart-container {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  
+  .chart-svg {
+    width: 100%;
+    height: 140px;
+    margin-top: 12px;
+  }
+  
+  .chart-empty {
+    text-align: center;
+    color: var(--ink-light);
+    font-size: 13px;
+    padding: 30px 0;
+    font-style: italic;
+  }
+  
+  .records-list {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .record-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  
+  .record-date {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--ink-soft);
+    font-size: 12px;
+  }
+  
+  .record-values {
+    display: flex;
+    gap: 12px;
+    font-weight: 600;
+  }
+  
+  .record-values span {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .backup-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+
+  .backup-card h4 {
+    font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .backup-card p {
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .backup-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .save-btn.secondary {
+    background: var(--bg-soft);
+    color: var(--accent);
+    border: 1px solid var(--line);
+  }
+  
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--ink);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 200;
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  
+  /* Reset */
+  .reset-section {
+    margin-top: 24px;
+    text-align: center;
+  }
+  
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--ink-light);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  
+  /* Tip box */
+  .tip-box {
+    background: var(--accent-light);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink);
+    border-left: 3px solid var(--accent);
+  }
+  
+  .tip-box strong {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  
+  /* Alert banner */
+  .alert-banner {
+    background: linear-gradient(135deg, #fff4e6 0%, #ffe9d1 100%);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--warm-light);
+    border-left: 4px solid var(--warn);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .alert-icon { font-size: 18px; }
+  
+  .alert-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  
+  .alert-text strong { color: var(--warn); }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="app-title">心血管健康</div>
+    <div class="date-text" id="dateText"></div>
+  </div>
+  <div class="header-subtitle" id="subtitle">慢慢来,身体会回报你</div>
+</header>
+
+<!-- DASHBOARD PAGE -->
+<div class="page active" id="page-home">
+  <div class="greeting">
+    <h2 id="greetingText">早安</h2>
+    <p id="dailyTip">今天的目标:照顾好自己 ✦</p>
+  </div>
+  
+  <div id="lowSupplementAlert"></div>
+  
+  <div class="score-card">
+    <div class="score-label">今日完成度</div>
+    <div class="score-circle">
+      <svg viewBox="0 0 200 200">
+        <circle class="score-bg" cx="100" cy="100" r="86"/>
+        <circle class="score-fg" id="scoreFg" cx="100" cy="100" r="86" 
+                stroke-dasharray="0 540" pathLength="540"/>
+      </svg>
+      <div class="score-text">
+        <div class="score-num" id="scoreNum">0</div>
+        <div class="score-total" id="scoreTotal">/ 0 项</div>
+      </div>
+    </div>
+    <div class="score-msg" id="scoreMsg">开始今天的打卡吧</div>
+  </div>
+  
+  <!-- Water tracker -->
+  <div class="water-card">
+    <div class="water-header">
+      <div class="water-title-group">
+        <span class="water-emoji">💧</span>
+        <div class="water-title">今日饮水</div>
+      </div>
+      <div class="water-count"><span id="waterCount">0</span> / 8 杯</div>
+    </div>
+    <div class="water-glasses" id="waterGlasses"></div>
+    <div class="water-controls">
+      <button class="water-btn" onclick="addWater(-1)">- 1 杯</button>
+      <button class="water-btn primary" onclick="addWater(1)">+ 1 杯</button>
+    </div>
+    <div class="water-info">每杯约 250ml · 目标 2L · 配合洋车前子壳粉特别重要</div>
+  </div>
+  
+  <!-- Sleep tracker -->
+  <div class="sleep-card">
+    <div class="sleep-header">
+      <div class="sleep-title-group">
+        <span class="sleep-emoji">🌙</span>
+        <div class="sleep-title">昨晚睡眠</div>
+      </div>
+      <div class="sleep-duration" id="sleepDuration">--</div>
+    </div>
+    <div class="sleep-display">
+      <div class="sleep-times">
+        <div class="sleep-time-block">
+          <div class="sleep-time-label">睡觉</div>
+          <div class="sleep-time-value empty" id="sleepStart">--:--</div>
+        </div>
+        <div class="sleep-arrow">→</div>
+        <div class="sleep-time-block">
+          <div class="sleep-time-label">起床</div>
+          <div class="sleep-time-value empty" id="sleepEnd">--:--</div>
+        </div>
+      </div>
+    </div>
+    <div class="sleep-quick-buttons">
+      <button class="sleep-quick-btn" onclick="quickSleep('22:30','06:30')">22:30→6:30</button>
+      <button class="sleep-quick-btn" onclick="quickSleep('23:00','07:00')">23:00→7:00</button>
+      <button class="sleep-quick-btn" onclick="quickSleep('23:30','07:30')">23:30→7:30</button>
+      <button class="sleep-quick-btn" onclick="quickSleep('00:00','08:00')">0:00→8:00</button>
+    </div>
+    <div class="sleep-inputs">
+      <div class="sleep-input-field">
+        <label>几点睡</label>
+        <input type="time" id="sleepStartInput">
+      </div>
+      <div class="sleep-input-field">
+        <label>几点起</label>
+        <input type="time" id="sleepEndInput">
+      </div>
+    </div>
+    <button class="sleep-save-btn" onclick="saveSleep()">保存</button>
+    <div class="sleep-week-bars" id="sleepWeekBars"></div>
+    <div class="sleep-info" id="sleepInfo">睡眠 ≥ 7 小时,LDL 和胰岛素都会感谢你</div>
+  </div>
+  
+  <div class="quick-stats">
+    <div class="quick-stat">
+      <div class="stat-label">最新 LDL</div>
+      <div class="stat-value" id="latestLDL">163<span class="stat-unit"> mg/dL</span></div>
+      <div class="stat-trend" id="ldlTrend">基线值</div>
+    </div>
+    <div class="quick-stat">
+      <div class="stat-label">最新体重</div>
+      <div class="stat-value" id="latestWeight">--<span class="stat-unit"> kg</span></div>
+      <div class="stat-trend" id="weightTrend">待记录</div>
+    </div>
+    <div class="quick-stat full">
+      <div class="stat-label">本周运动</div>
+      <div class="stat-value" id="weekExercise">0<span class="stat-unit"> 天 / 7 天</span></div>
+      <div class="stat-trend">目标:每周 4–5 天</div>
+    </div>
+  </div>
+  
+  <div class="section-heading">
+    <h3>今日打卡</h3>
+  </div>
+  
+  <div class="checklist" id="checklist"></div>
+  
+  <div class="tip-box">
+    <strong>关键三件事:</strong> 植物甾醇随餐 · 洋车前子壳粉配大量水 · 红肉减量。
+  </div>
+</div>
+
+<!-- MEAL PAGE -->
+<div class="page" id="page-meal">
+  <div class="greeting">
+    <h2>饮食</h2>
+    <p>今日吃了哪些「降LDL好食物」?</p>
+  </div>
+  
+  <div class="suggestion-card">
+    <div class="suggestion-label">今日推荐 · 一日三餐</div>
+    <div class="suggestion-title" id="suggestTitle">智能搭配</div>
+    <div class="suggestion-meal" id="mealBreakfast"></div>
+    <div class="suggestion-meal" id="mealLunch"></div>
+    <div class="suggestion-meal" id="mealDinner"></div>
+  </div>
+  
+  <div id="foodSections"></div>
+  
+  <div class="tip-box">
+    <strong>记得:</strong> 进食顺序「蔬菜 → 蛋白 → 碳水」对你已经有效,继续保持。
+  </div>
+</div>
+
+<!-- EXERCISE PAGE -->
+<div class="page" id="page-exercise">
+  <div class="greeting">
+    <h2>运动</h2>
+    <p>今天动了吗?</p>
+  </div>
+  
+  <div class="week-card">
+    <div class="food-section-header">
+      <div class="food-section-name" style="font-family:Georgia, 'Times New Roman', 'Songti SC', serif;font-size:15px;">本周记录</div>
+      <div class="food-progress" id="weekProgress">0 / 7</div>
+    </div>
+    <div class="week-bars" id="weekBars"></div>
+  </div>
+  
+  <div class="section-heading">
+    <h3>记录今天</h3>
+  </div>
+  
+  <div class="exercise-grid" id="exerciseGrid"></div>
+  
+  <div class="tip-box">
+    <strong>记住:</strong> 你已经每天 20 分钟快走到微微出汗,这是合格基础。运动不必给自己太大压力。
+  </div>
+</div>
+
+<!-- SUPPLEMENTS PAGE -->
+<div class="page" id="page-sup">
+  <div class="greeting">
+    <h2>补充剂</h2>
+    <p>追踪剩余量,不再"突然没了"</p>
+  </div>
+  
+  <button class="add-supplement-btn" onclick="openSupModal()">+ 添加补充剂</button>
+  
+  <div id="supplementList"></div>
+  
+  <div class="tip-box">
+    <strong>提示:</strong> 每次买新的就点"补货",每天吃了就点"已服用",
+    剩余天数会自动算给你。剩 7 天以下会在主页提醒。
+  </div>
+</div>
+
+<!-- CYCLE PAGE -->
+<div class="page" id="page-cycle">
+  <div class="greeting">
+    <h2>月经周期</h2>
+    <p>追踪周期、激素波动,辅助管理肌瘤</p>
+  </div>
+  
+  <div class="cycle-summary-card" id="cycleSummary"></div>
+  
+  <div id="cyclePrediction"></div>
+  
+  <div class="calendar-card">
+    <div class="calendar-header">
+      <button class="calendar-nav-btn" onclick="navCalendar(-1)">‹</button>
+      <div class="calendar-title" id="calendarTitle">2026 年 5 月</div>
+      <button class="calendar-nav-btn" onclick="navCalendar(1)">›</button>
+    </div>
+    <div class="calendar-weekdays">
+      <div class="calendar-weekday">日</div>
+      <div class="calendar-weekday">一</div>
+      <div class="calendar-weekday">二</div>
+      <div class="calendar-weekday">三</div>
+      <div class="calendar-weekday">四</div>
+      <div class="calendar-weekday">五</div>
+      <div class="calendar-weekday">六</div>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <div class="calendar-legend">
+      <div class="legend-item"><span class="legend-dot period"></span>月经期</div>
+      <div class="legend-item"><span class="legend-dot predicted"></span>预测经期</div>
+      <div class="legend-item"><span class="legend-dot fertile"></span>排卵期</div>
+      <div class="legend-item"><span class="legend-dot ovulation"></span>排卵日</div>
+    </div>
+  </div>
+  
+  <div style="display:flex; gap:10px; margin-bottom:16px;">
+    <button class="save-btn" style="flex:1;" onclick="openCycleModal('start')">📍 今天来月经</button>
+    <button class="save-btn" style="flex:1; background:var(--rose);" onclick="openCycleModal('end')">月经结束</button>
+  </div>
+  
+  <div class="cycle-history" id="cycleHistory"></div>
+  
+  <div class="cycle-fibroid-tip">
+    <strong>对你的子宫肌瘤管理特别重要:</strong><br>
+    • 长期记录经量可观察肌瘤是否影响月经(经量过多→贫血→影响心血管)<br>
+    • 排卵期前后雌激素高,肌瘤可能稍胀痛<br>
+    • 周期紊乱可能提示激素失衡,值得关注<br>
+    • 历史数据是给医生看的重要客观参考
+  </div>
+</div>
+
+<!-- TRACK PAGE -->
+<div class="page" id="page-track">
+  <div class="greeting">
+    <h2>追踪</h2>
+    <p>记录体重和血脂变化</p>
+  </div>
+  
+  <div class="input-group">
+    <h4>记录今日体重</h4>
+    <div class="input-row">
+      <div class="input-field full">
+        <label>体重 (kg)</label>
+        <input type="number" id="weightInput" step="0.1" placeholder="例:62.5" inputmode="decimal">
+      </div>
+    </div>
+    <button class="save-btn" onclick="saveWeight()">保存体重</button>
+  </div>
+  
+  <div class="input-group">
+    <h4>记录血脂检查</h4>
+    <div class="input-row">
+      <div class="input-field">
+        <label>LDL</label>
+        <input type="number" id="ldlInput" placeholder="mg/dL" inputmode="numeric">
+      </div>
+      <div class="input-field">
+        <label>HDL</label>
+        <input type="number" id="hdlInput" placeholder="mg/dL" inputmode="numeric">
+      </div>
+      <div class="input-field">
+        <label>总胆固醇</label>
+        <input type="number" id="tcInput" placeholder="mg/dL" inputmode="numeric">
+      </div>
+      <div class="input-field">
+        <label>甘油三酯</label>
+        <input type="number" id="tgInput" placeholder="mg/dL" inputmode="numeric">
+      </div>
+    </div>
+    <button class="save-btn" onclick="saveLipid()">保存血脂</button>
+  </div>
+  
+  <div class="chart-container">
+    <h4 style="font-family:Georgia, 'Times New Roman', 'Songti SC', serif;font-size:15px;font-weight:600;">体重趋势</h4>
+    <div id="weightChart"></div>
+  </div>
+  
+  <div class="chart-container">
+    <h4 style="font-family:Georgia, 'Times New Roman', 'Songti SC', serif;font-size:15px;font-weight:600;">LDL 趋势</h4>
+    <div id="ldlChart"></div>
+    <div class="records-list" id="lipidRecords"></div>
+  </div>
+
+  <div class="backup-card">
+    <h4>数据备份</h4>
+    <p>换手机、清缓存或重新添加到主屏幕前，先导出一份本地备份。</p>
+    <div class="backup-actions">
+      <button class="save-btn" onclick="exportData()">导出备份</button>
+      <button class="save-btn secondary" onclick="document.getElementById('importFile').click()">恢复备份</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" onchange="importDataFromFile(this)" hidden>
+  </div>
+  
+  <div class="reset-section">
+    <button class="reset-btn" onclick="resetData()">清除所有数据</button>
+  </div>
+</div>
+
+<!-- Supplement Modal -->
+<div class="modal-bg" id="supModal">
+  <div class="modal">
+    <div class="modal-title" id="supModalTitle">添加补充剂</div>
+    <div class="modal-field">
+      <label>名称</label>
+      <input type="text" id="supNameInput" placeholder="例:植物甾醇" autocomplete="off">
+    </div>
+    <div class="modal-field">
+      <label>每日剂量(片/克/汤匙)</label>
+      <input type="number" id="supDoseInput" step="0.5" placeholder="例:2" inputmode="decimal">
+    </div>
+    <div class="modal-field">
+      <label>剩余量</label>
+      <input type="number" id="supStockInput" step="0.5" placeholder="例:60(片或克)" inputmode="decimal">
+    </div>
+    <div class="modal-field">
+      <label>单位</label>
+      <select id="supUnitInput">
+        <option value="片">片</option>
+        <option value="g">克 (g)</option>
+        <option value="汤匙">汤匙</option>
+        <option value="粒">粒</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeSupModal()">取消</button>
+      <button class="modal-btn confirm" onclick="saveSupplement()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cycle Modal -->
+<div class="modal-bg" id="cycleModal">
+  <div class="modal">
+    <div class="modal-title" id="cycleModalTitle">记录月经</div>
+    <div class="modal-field">
+      <label>日期</label>
+      <input type="date" id="cycleDateInput">
+    </div>
+    <div class="modal-field" id="cycleFlowField">
+      <label>经量(可选)</label>
+      <select id="cycleFlowInput">
+        <option value="">- 不记录 -</option>
+        <option value="light">少</option>
+        <option value="normal">正常</option>
+        <option value="heavy">多</option>
+        <option value="very_heavy">非常多(需关注)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeCycleModal()">取消</button>
+      <button class="modal-btn confirm" onclick="saveCycle()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAVIGATION -->
+<nav class="nav-tabs">
+  <button class="nav-tab active" data-page="home">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+    </svg>
+    <span>主页</span>
+  </button>
+  <button class="nav-tab" data-page="meal">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M3 7v10a2 2 0 002 2h14a2 2 0 002-2V7M3 7l3-4h12l3 4"/>
+    </svg>
+    <span>饮食</span>
+  </button>
+  <button class="nav-tab" data-page="exercise">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+    </svg>
+    <span>运动</span>
+  </button>
+  <button class="nav-tab" data-page="sup">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+    </svg>
+    <span>补充剂</span>
+  </button>
+  <button class="nav-tab" data-page="cycle">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    <span>周期</span>
+  </button>
+  <button class="nav-tab" data-page="track">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+    </svg>
+    <span>追踪</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'healthTrackerV3';
+const LEGACY_STORAGE_KEY = 'healthTrackerV2';
+
+function localDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseLocalDate(dateKey) {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+const TODAY = localDateKey();
+
+const DEFAULT_CHECKS = [
+  { id: 'sterol', label: '植物甾醇 2-3g', meta: '随餐 · 关键' },
+  { id: 'psyllium', label: '洋车前子壳粉 10g', meta: '配大量水' },
+  { id: 'walk', label: '快走 20分钟', meta: '微微出汗' },
+  { id: 'veggies', label: '一份十字花科蔬菜', meta: '西兰花/卷心菜等' },
+  { id: 'flax', label: '一勺亚麻籽', meta: '撒在燕麦/酸奶' },
+  { id: 'order', label: '进食顺序', meta: '蔬菜→蛋白→碳水' }
+];
+
+const FOOD_GROUPS = [
+  { id: 'good_fat', icon: '🥑', name: '好脂肪', foods: ['牛油果','橄榄油','杏仁','核桃','亚麻籽','奇亚籽','南瓜籽'] },
+  { id: 'protein', icon: '🐟', name: '优质蛋白', foods: ['三文鱼','鸡胸肉','豆腐','鸡蛋','豆浆','虾'] },
+  { id: 'fiber', icon: '🌾', name: '可溶性纤维', foods: ['燕麦','银耳','木耳','秋葵','苹果','鹰嘴豆'] },
+  { id: 'veggies', icon: '🥦', name: '十字花科', foods: ['西兰花','花椰菜','卷心菜','羽衣甘蓝','菜花','芽菜'] },
+  { id: 'avoid', icon: '⚠️', name: '今日警惕', foods: ['红肉','奶酪','黄油','椰浆','油炸食品','加工肉'], warning: true }
+];
+
+const EXERCISES = [
+  { id: 'walk', emoji: '🚶', name: '快走', desc: '20+ 分钟' },
+  { id: 'hiit', emoji: '⚡', name: 'HIIT', desc: '15-20 分钟' },
+  { id: 'strength', emoji: '💪', name: '力量训练', desc: '20+ 分钟' },
+  { id: 'pilates', emoji: '🧘', name: '普拉提', desc: '60 分钟' },
+  { id: 'swim', emoji: '🏊', name: '游泳', desc: '30+ 分钟' },
+  { id: 'stairs', emoji: '🪜', name: '爬楼梯', desc: '5+ 分钟' },
+  { id: 'jump', emoji: '🪢', name: '跳绳', desc: '10+ 分钟' },
+  { id: 'other', emoji: '✨', name: '其他', desc: '任何活动' }
+];
+
+const MEAL_PLANS = [
+  { title:'燕麦三文鱼日', breakfast:'<strong>早餐</strong>:燕麦粥 + 一勺亚麻籽 + 蓝莓 + 半个水煮蛋', lunch:'<strong>午餐</strong>:糙米饭 + 香煎三文鱼 + 蒜蓉西兰花 + 半个牛油果', dinner:'<strong>晚餐</strong>:豆腐汤 + 凉拌木耳 + 少量糙米饭' },
+  { title:'银耳豆腐日', breakfast:'<strong>早餐</strong>:银耳莲子羹(无糖)+ 全麦吐司 + 半个牛油果', lunch:'<strong>午餐</strong>:藜麦沙拉 + 烤鸡胸 + 鹰嘴豆 + 圣女果', dinner:'<strong>晚餐</strong>:麻婆豆腐(少油) + 清炒秋葵 + 杂粮饭' },
+  { title:'蔬菜满满日', breakfast:'<strong>早餐</strong>:燕麦 + 奇亚籽 + 苹果丁 + 杏仁碎', lunch:'<strong>午餐</strong>:蒸鱼 + 蒜蓉花椰菜 + 凉拌海带丝 + 糙米', dinner:'<strong>晚餐</strong>:豆腐蘑菇汤 + 清炒卷心菜 + 半碗杂粮饭' },
+  { title:'清淡复原日', breakfast:'<strong>早餐</strong>:无糖豆浆 + 全麦馒头 + 一个鸡蛋 + 凉拌秋葵', lunch:'<strong>午餐</strong>:虾仁西兰花 + 糙米饭 + 紫菜豆腐汤', dinner:'<strong>晚餐</strong>:三文鱼 + 烤红薯 + 大份混合蔬菜沙拉(橄榄油)' },
+  { title:'豆类纤维日', breakfast:'<strong>早餐</strong>:燕麦粥 + 红枣 + 核桃 + 一勺亚麻籽', lunch:'<strong>午餐</strong>:鹰嘴豆咖喱(少椰浆)+ 糙米 + 烤鸡胸 + 黄瓜', dinner:'<strong>晚餐</strong>:扁豆汤 + 蒸蔬菜 + 半碗藜麦' }
+];
+
+// State
+function createEmptyState() {
+  return {
+    checks: {}, foods: {}, exercises: {}, weights: [], lipids: [],
+    water: {},        // { 'YYYY-MM-DD': 5 }
+    supplements: [],  // [ {id, name, dailyDose, stock, unit, lastTaken} ]
+    cycles: [],       // [ {date, type:'start'|'end', flow} ]
+    sleep: {}         // { 'YYYY-MM-DD': {start: '23:00', end: '07:00'} }  date=起床的日期
+  };
+}
+
+let state = createEmptyState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    } else {
+      // Migrate from v2
+      const v2 = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (v2) {
+        const parsed = JSON.parse(v2);
+        state = { ...state, ...parsed };
+      }
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+function getTodayChecks() { if(!state.checks[TODAY]) state.checks[TODAY]={}; return state.checks[TODAY]; }
+function getTodayFoods() { if(!state.foods[TODAY]) state.foods[TODAY]={}; return state.foods[TODAY]; }
+function getTodayExercises() { if(!state.exercises[TODAY]) state.exercises[TODAY]=[]; return state.exercises[TODAY]; }
+function getTodayWater() { return state.water[TODAY] || 0; }
+
+// INIT
+function init() {
+  loadState();
+  updateHeader();
+  renderAll();
+  setupNav();
+}
+
+function renderAll() {
+  renderChecklist();
+  updateScore();
+  updateStats();
+  renderWater();
+  renderSleep();
+  renderFoodSections();
+  renderMealSuggestion();
+  renderExerciseGrid();
+  renderWeekBars();
+  renderSupplements();
+  renderSupplementAlert();
+  renderCycle();
+  renderCycleHistory();
+  renderCharts();
+  renderLipidRecords();
+}
+
+function updateHeader() {
+  const now = new Date();
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('dateText').textContent = `${months[now.getMonth()]} ${String(now.getDate()).padStart(2,'0')}`;
+  
+  const hour = now.getHours();
+  let greetings;
+  if (hour < 11) greetings = ['早安','新的一天','今日加油'];
+  else if (hour < 17) greetings = ['午安','坚持住','稳稳的'];
+  else greetings = ['晚上好','辛苦了','一天结束'];
+  
+  document.getElementById('greetingText').textContent = greetings[Math.floor(Math.random()*greetings.length)];
+  
+  const subtitles = ['慢慢来,身体会回报你','小步前进 · 持续就有效','健康是日复一日的选择','比昨天好一点点就行','不必完美,只需坚持'];
+  document.getElementById('subtitle').textContent = subtitles[now.getDate() % subtitles.length];
+}
+
+// CHECKLIST
+function renderChecklist() {
+  const container = document.getElementById('checklist');
+  const checks = getTodayChecks();
+  container.innerHTML = DEFAULT_CHECKS.map(item => `
+    <div class="check-item ${checks[item.id] ? 'done' : ''}" onclick="toggleCheck('${item.id}')">
+      <div class="check-box">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <div class="check-label">${item.label}</div>
+      <div class="check-meta">${item.meta}</div>
+    </div>
+  `).join('');
+}
+
+function toggleCheck(id) {
+  const checks = getTodayChecks();
+  checks[id] = !checks[id];
+  saveState();
+  renderChecklist();
+  updateScore();
+}
+
+function updateScore() {
+  const checks = getTodayChecks();
+  const done = DEFAULT_CHECKS.filter(c => checks[c.id]).length;
+  const total = DEFAULT_CHECKS.length;
+  document.getElementById('scoreNum').textContent = done;
+  document.getElementById('scoreTotal').textContent = `/ ${total} 项`;
+  const circumference = 540;
+  document.getElementById('scoreFg').setAttribute('stroke-dasharray', `${(done/total)*circumference} ${circumference}`);
+  
+  let msg;
+  if (done === 0) msg = '开始今天的打卡吧';
+  else if (done < 3) msg = '好的开始,继续';
+  else if (done < 5) msg = '不错,已过半';
+  else if (done < total) msg = '快完成了,加油';
+  else msg = '今天完美 ✦';
+  document.getElementById('scoreMsg').textContent = msg;
+}
+
+function updateStats() {
+  if (state.lipids.length > 0) {
+    const latest = state.lipids[state.lipids.length-1];
+    document.getElementById('latestLDL').innerHTML = `${latest.ldl}<span class="stat-unit"> mg/dL</span>`;
+    if (state.lipids.length > 1) {
+      const prev = state.lipids[state.lipids.length-2];
+      const diff = latest.ldl - prev.ldl;
+      const trendEl = document.getElementById('ldlTrend');
+      trendEl.textContent = `${diff>0?'+':''}${diff} 比上次`;
+      trendEl.className = 'stat-trend ' + (diff<0?'down':(diff>0?'up':''));
+    }
+  }
+  
+  if (state.weights.length > 0) {
+    const latest = state.weights[state.weights.length-1];
+    document.getElementById('latestWeight').innerHTML = `${latest.value}<span class="stat-unit"> kg</span>`;
+    if (state.weights.length > 1) {
+      const prev = state.weights[state.weights.length-2];
+      const diff = (latest.value - prev.value).toFixed(1);
+      const trendEl = document.getElementById('weightTrend');
+      trendEl.textContent = `${diff>0?'+':''}${diff} kg 比上次`;
+      trendEl.className = 'stat-trend ' + (diff<0?'down':(diff>0?'up':''));
+    }
+  }
+  
+  let exerciseDays = 0;
+  for (let i=0; i<7; i++) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = localDateKey(d);
+    if (state.exercises[key] && state.exercises[key].length>0) exerciseDays++;
+  }
+  document.getElementById('weekExercise').innerHTML = `${exerciseDays}<span class="stat-unit"> 天 / 7 天</span>`;
+}
+
+// WATER
+function renderWater() {
+  const container = document.getElementById('waterGlasses');
+  const count = getTodayWater();
+  document.getElementById('waterCount').textContent = count;
+  let html = '';
+  for (let i=0; i<8; i++) {
+    html += `<div class="glass ${i<count?'filled':''}" onclick="setWater(${i+1})"></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function setWater(n) {
+  const current = getTodayWater();
+  // tap to toggle: if tapping current count, decrease by 1; else set to n
+  state.water[TODAY] = (n === current) ? n - 1 : n;
+  if (state.water[TODAY] < 0) state.water[TODAY] = 0;
+  saveState();
+  renderWater();
+}
+
+function addWater(delta) {
+  const current = getTodayWater();
+  let newVal = current + delta;
+  if (newVal < 0) newVal = 0;
+  if (newVal > 12) newVal = 12;
+  state.water[TODAY] = newVal;
+  saveState();
+  renderWater();
+}
+
+// ============ SLEEP ============
+// Sleep is keyed by the wake-up date (today's date represents last night's sleep)
+function getSleepDuration(start, end) {
+  if (!start || !end) return null;
+  const [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  let startMin = sh * 60 + sm;
+  let endMin = eh * 60 + em;
+  // If end is earlier than start (or start >= 18:00), cross midnight
+  if (endMin <= startMin || startMin >= 18 * 60) {
+    if (startMin >= 18 * 60) {
+      // start at evening, end next morning
+      endMin += 24 * 60;
+    } else if (endMin < startMin) {
+      endMin += 24 * 60;
+    }
+  }
+  const totalMin = endMin - startMin;
+  return { hours: totalMin / 60, minutes: totalMin };
+}
+
+function formatDuration(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (m === 0) return `${h} 小时`;
+  return `${h}小时${m}分`;
+}
+
+function renderSleep() {
+  const sleepData = state.sleep[TODAY];
+  const startEl = document.getElementById('sleepStart');
+  const endEl = document.getElementById('sleepEnd');
+  const durEl = document.getElementById('sleepDuration');
+  const infoEl = document.getElementById('sleepInfo');
+  
+  if (sleepData && sleepData.start && sleepData.end) {
+    startEl.textContent = sleepData.start;
+    startEl.classList.remove('empty');
+    endEl.textContent = sleepData.end;
+    endEl.classList.remove('empty');
+    
+    const dur = getSleepDuration(sleepData.start, sleepData.end);
+    if (dur) {
+      durEl.textContent = formatDuration(dur.minutes);
+      durEl.className = 'sleep-duration';
+      if (dur.hours < 6) {
+        durEl.classList.add('warn');
+        infoEl.textContent = '睡得太少了,身体需要休息';
+      } else if (dur.hours < 7) {
+        durEl.textContent = formatDuration(dur.minutes);
+        infoEl.textContent = '可以再睡一点 · 目标 7-8 小时';
+      } else if (dur.hours <= 9) {
+        durEl.classList.add('good');
+        infoEl.textContent = '睡眠充足,LDL 和胰岛素都会感谢你 ✦';
+      } else {
+        infoEl.textContent = '睡得很多,注意作息规律';
+      }
+    }
+  } else {
+    startEl.textContent = '--:--';
+    startEl.classList.add('empty');
+    endEl.textContent = '--:--';
+    endEl.classList.add('empty');
+    durEl.textContent = '--';
+    durEl.className = 'sleep-duration';
+    infoEl.textContent = '睡眠 ≥ 7 小时,LDL 和胰岛素都会感谢你';
+  }
+  
+  // Render week bars
+  const barsContainer = document.getElementById('sleepWeekBars');
+  const days = ['日','一','二','三','四','五','六'];
+  let html = '';
+  for (let i=6; i>=0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = localDateKey(d);
+    const data = state.sleep[key];
+    const isToday = key === TODAY;
+    let height = 8;
+    let barClass = '';
+    let title = '未记录';
+    if (data && data.start && data.end) {
+      const dur = getSleepDuration(data.start, data.end);
+      if (dur) {
+        height = Math.min(100, (dur.hours / 10) * 100);
+        if (dur.hours < 6) barClass = 'short';
+        else if (dur.hours >= 7) barClass = 'good';
+        else barClass = 'logged';
+        title = `${dur.hours.toFixed(1)}h`;
+      }
+    }
+    html += `
+      <div class="sleep-week-col">
+        <div class="sleep-week-bar ${barClass}" style="height:${height}%" title="${title}"></div>
+        <div class="sleep-week-day ${isToday?'today':''}">${days[d.getDay()]}</div>
+      </div>
+    `;
+  }
+  barsContainer.innerHTML = html;
+}
+
+function quickSleep(start, end) {
+  state.sleep[TODAY] = { start, end };
+  saveState();
+  renderSleep();
+  showToast('已记录 ✓');
+}
+
+function saveSleep() {
+  const start = document.getElementById('sleepStartInput').value;
+  const end = document.getElementById('sleepEndInput').value;
+  if (!start || !end) {
+    showToast('请填写睡觉和起床时间');
+    return;
+  }
+  state.sleep[TODAY] = { start, end };
+  saveState();
+  document.getElementById('sleepStartInput').value = '';
+  document.getElementById('sleepEndInput').value = '';
+  renderSleep();
+  showToast('已记录 ✓');
+}
+
+// FOOD
+function renderFoodSections() {
+  const container = document.getElementById('foodSections');
+  const todayFoods = getTodayFoods();
+  container.innerHTML = FOOD_GROUPS.map(group => {
+    const selected = todayFoods[group.id] || [];
+    const tags = group.foods.map(food => {
+      const isSelected = selected.includes(food);
+      return `<button class="food-tag ${group.warning?'warning':''} ${isSelected?'selected':''}" onclick="toggleFood('${group.id}','${food}')">${food}</button>`;
+    }).join('');
+    return `
+      <div class="food-section">
+        <div class="food-section-header">
+          <div class="food-section-title">
+            <div class="food-icon">${group.icon}</div>
+            <div class="food-section-name">${group.name}</div>
+          </div>
+          <div class="food-progress">${selected.length} 项</div>
+        </div>
+        <div class="food-tags">${tags}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleFood(groupId, food) {
+  const todayFoods = getTodayFoods();
+  if (!todayFoods[groupId]) todayFoods[groupId] = [];
+  const idx = todayFoods[groupId].indexOf(food);
+  if (idx > -1) todayFoods[groupId].splice(idx, 1);
+  else todayFoods[groupId].push(food);
+  saveState();
+  renderFoodSections();
+}
+
+function renderMealSuggestion() {
+  const dayIdx = new Date().getDate() % MEAL_PLANS.length;
+  const plan = MEAL_PLANS[dayIdx];
+  document.getElementById('suggestTitle').textContent = plan.title;
+  document.getElementById('mealBreakfast').innerHTML = plan.breakfast;
+  document.getElementById('mealLunch').innerHTML = plan.lunch;
+  document.getElementById('mealDinner').innerHTML = plan.dinner;
+}
+
+// EXERCISE
+function renderExerciseGrid() {
+  const container = document.getElementById('exerciseGrid');
+  const today = getTodayExercises();
+  container.innerHTML = EXERCISES.map(ex => `
+    <div class="exercise-card ${today.includes(ex.id)?'logged':''}" onclick="toggleExercise('${ex.id}')">
+      <div class="exercise-emoji">${ex.emoji}</div>
+      <div class="exercise-name">${ex.name}</div>
+      <div class="exercise-desc">${ex.desc}</div>
+    </div>
+  `).join('');
+}
+
+function toggleExercise(id) {
+  const today = getTodayExercises();
+  const idx = today.indexOf(id);
+  if (idx > -1) today.splice(idx, 1);
+  else today.push(id);
+  saveState();
+  renderExerciseGrid();
+  renderWeekBars();
+  updateStats();
+}
+
+function renderWeekBars() {
+  const container = document.getElementById('weekBars');
+  const days = ['日','一','二','三','四','五','六'];
+  let activeDays = 0;
+  let html = '';
+  for (let i=6; i>=0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = localDateKey(d);
+    const exList = state.exercises[key] || [];
+    const count = exList.length;
+    if (count > 0) activeDays++;
+    const height = count > 0 ? Math.min(100, 30 + count*25) : 8;
+    const isToday = key === TODAY;
+    html += `
+      <div class="week-bar-col">
+        <div class="week-bar ${count>0?'has-exercise':''}" style="height:${height}%"></div>
+        <div class="week-day ${isToday?'today':''}">${days[d.getDay()]}</div>
+      </div>
+    `;
+  }
+  container.innerHTML = html;
+  document.getElementById('weekProgress').textContent = `${activeDays} / 7`;
+}
+
+// ============ SUPPLEMENTS ============
+let editingSupId = null;
+
+function openSupModal(supId = null) {
+  editingSupId = supId;
+  if (supId) {
+    const sup = state.supplements.find(s => s.id === supId);
+    document.getElementById('supModalTitle').textContent = '编辑补充剂';
+    document.getElementById('supNameInput').value = sup.name;
+    document.getElementById('supDoseInput').value = sup.dailyDose;
+    document.getElementById('supStockInput').value = sup.stock;
+    document.getElementById('supUnitInput').value = sup.unit;
+  } else {
+    document.getElementById('supModalTitle').textContent = '添加补充剂';
+    document.getElementById('supNameInput').value = '';
+    document.getElementById('supDoseInput').value = '';
+    document.getElementById('supStockInput').value = '';
+    document.getElementById('supUnitInput').value = '片';
+  }
+  document.getElementById('supModal').classList.add('show');
+}
+
+function closeSupModal() {
+  document.getElementById('supModal').classList.remove('show');
+}
+
+function saveSupplement() {
+  const name = document.getElementById('supNameInput').value.trim();
+  const dose = parseFloat(document.getElementById('supDoseInput').value);
+  const stock = parseFloat(document.getElementById('supStockInput').value);
+  const unit = document.getElementById('supUnitInput').value;
+  
+  if (!name || !dose || stock === undefined || isNaN(stock)) {
+    showToast('请填写所有信息');
+    return;
+  }
+  
+  if (editingSupId) {
+    const sup = state.supplements.find(s => s.id === editingSupId);
+    sup.name = name;
+    sup.dailyDose = dose;
+    sup.stock = stock;
+    sup.unit = unit;
+  } else {
+    state.supplements.push({
+      id: 'sup_' + Date.now(),
+      name, dailyDose: dose, stock, unit,
+      lastTaken: null,
+      createdAt: TODAY
+    });
+  }
+  
+  saveState();
+  closeSupModal();
+  renderSupplements();
+  renderSupplementAlert();
+  showToast('已保存 ✓');
+}
+
+function takeSupplement(supId) {
+  const sup = state.supplements.find(s => s.id === supId);
+  if (!sup) return;
+  if (sup.lastTaken === TODAY) {
+    showToast('今天已记录服用');
+    return;
+  }
+  sup.stock = Math.max(0, sup.stock - sup.dailyDose);
+  sup.lastTaken = TODAY;
+  saveState();
+  renderSupplements();
+  renderSupplementAlert();
+  showToast(`${sup.name} 已记录 ✓`);
+}
+
+function restockSupplement(supId) {
+  const sup = state.supplements.find(s => s.id === supId);
+  if (!sup) return;
+  const amount = prompt(`补货:增加 ${sup.unit} 数量`, '60');
+  if (!amount) return;
+  const num = parseFloat(amount);
+  if (isNaN(num) || num <= 0) return;
+  sup.stock += num;
+  saveState();
+  renderSupplements();
+  renderSupplementAlert();
+  showToast(`已补 ${num} ${sup.unit} ✓`);
+}
+
+function deleteSupplement(supId) {
+  if (!confirm('确定要删除这个补充剂?')) return;
+  state.supplements = state.supplements.filter(s => s.id !== supId);
+  saveState();
+  renderSupplements();
+  renderSupplementAlert();
+}
+
+function renderSupplements() {
+  const container = document.getElementById('supplementList');
+  if (state.supplements.length === 0) {
+    container.innerHTML = `
+      <div style="text-align:center; padding:30px 0; color:var(--ink-light); font-size:13px;">
+        还没有补充剂<br>
+        <span style="font-size:11px;">点上面按钮添加植物甾醇、洋车前子壳粉等</span>
+      </div>
+    `;
+    return;
+  }
+  
+  container.innerHTML = state.supplements.map(sup => {
+    const daysLeft = Math.floor(sup.stock / sup.dailyDose);
+    let statusClass = '';
+    let valueClass = '';
+    let barClass = '';
+    if (daysLeft <= 3) {
+      statusClass = 'empty';
+      valueClass = 'danger';
+      barClass = 'danger';
+    } else if (daysLeft <= 7) {
+      statusClass = 'low';
+      valueClass = 'warn';
+      barClass = 'warn';
+    }
+    
+    const takenToday = sup.lastTaken === TODAY;
+    const stockPercent = Math.min(100, (daysLeft / 30) * 100);
+    
+    return `
+      <div class="supplement-card ${statusClass}">
+        <div class="supplement-header">
+          <div class="supplement-info">
+            <div class="supplement-name">${sup.name}</div>
+            <div class="supplement-dose">每日 ${sup.dailyDose} ${sup.unit}</div>
+          </div>
+          <button class="supplement-delete" onclick="deleteSupplement('${sup.id}')">✕</button>
+        </div>
+        <div class="supplement-stats">
+          <div class="supplement-stat">
+            <div class="supplement-stat-label">剩余量</div>
+            <div class="supplement-stat-value">${sup.stock}<span style="font-size:11px;color:var(--ink-soft); font-family:sans-serif;"> ${sup.unit}</span></div>
+          </div>
+          <div class="supplement-stat">
+            <div class="supplement-stat-label">剩余天数</div>
+            <div class="supplement-stat-value ${valueClass}">${daysLeft}<span style="font-size:11px;color:var(--ink-soft); font-family:sans-serif;"> 天</span></div>
+          </div>
+        </div>
+        <div class="supplement-bar">
+          <div class="supplement-bar-fill ${barClass}" style="width:${stockPercent}%"></div>
+        </div>
+        <div class="supplement-actions">
+          ${takenToday 
+            ? `<button class="sup-btn" disabled style="opacity:0.5;">今日已服 ✓</button>` 
+            : `<button class="sup-btn primary" onclick="takeSupplement('${sup.id}')">已服用</button>`}
+          <button class="sup-btn" onclick="restockSupplement('${sup.id}')">补货</button>
+          <button class="sup-btn" onclick="openSupModal('${sup.id}')">编辑</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSupplementAlert() {
+  const container = document.getElementById('lowSupplementAlert');
+  const lowSups = state.supplements.filter(s => Math.floor(s.stock/s.dailyDose) <= 7);
+  if (lowSups.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
+  const names = lowSups.map(s => `${s.name}(${Math.floor(s.stock/s.dailyDose)}天)`).join('、');
+  container.innerHTML = `
+    <div class="alert-banner">
+      <span class="alert-icon">📦</span>
+      <div class="alert-text"><strong>补货提醒:</strong> ${names}</div>
+    </div>
+  `;
+}
+
+// ============ CYCLE ============
+let cycleModalType = 'start';
+
+function openCycleModal(type) {
+  cycleModalType = type;
+  document.getElementById('cycleModalTitle').textContent = 
+    type === 'start' ? '记录月经开始' : '记录月经结束';
+  document.getElementById('cycleFlowField').style.display = 
+    type === 'start' ? 'block' : 'none';
+  document.getElementById('cycleDateInput').value = TODAY;
+  document.getElementById('cycleFlowInput').value = '';
+  document.getElementById('cycleModal').classList.add('show');
+}
+
+function closeCycleModal() {
+  document.getElementById('cycleModal').classList.remove('show');
+}
+
+function saveCycle() {
+  const date = document.getElementById('cycleDateInput').value;
+  if (!date) { showToast('请选择日期'); return; }
+  const flow = document.getElementById('cycleFlowInput').value;
+  
+  // Remove duplicate same-day same-type entry
+  state.cycles = state.cycles.filter(c => !(c.date === date && c.type === cycleModalType));
+  
+  state.cycles.push({
+    date,
+    type: cycleModalType,
+    flow: cycleModalType === 'start' ? (flow || null) : null
+  });
+  state.cycles.sort((a,b) => a.date.localeCompare(b.date));
+  saveState();
+  closeCycleModal();
+  renderCycle();
+  renderCycleHistory();
+  showToast('已记录 ✓');
+}
+
+function deleteCycle(date, type) {
+  if (!confirm('删除这条记录?')) return;
+  state.cycles = state.cycles.filter(c => !(c.date === date && c.type === type));
+  saveState();
+  renderCycle();
+  renderCycleHistory();
+}
+
+function getCycleInfo() {
+  const starts = state.cycles.filter(c => c.type === 'start').sort((a,b) => a.date.localeCompare(b.date));
+  if (starts.length === 0) return null;
+  
+  const lastStart = starts[starts.length - 1];
+  const lastStartDate = parseLocalDate(lastStart.date);
+  const today = parseLocalDate(TODAY);
+  const dayOfCycle = Math.floor((today - lastStartDate) / (1000*60*60*24)) + 1;
+  
+  // Calculate average cycle length (use last 6 cycles for better accuracy)
+  let avgCycle = 28;
+  if (starts.length >= 2) {
+    const recent = starts.slice(-6);
+    const diffs = [];
+    for (let i=1; i<recent.length; i++) {
+      const d1 = parseLocalDate(recent[i-1].date);
+      const d2 = parseLocalDate(recent[i].date);
+      diffs.push(Math.floor((d2-d1)/(1000*60*60*24)));
+    }
+    const sum = diffs.reduce((a,b) => a+b, 0);
+    avgCycle = Math.round(sum / diffs.length);
+    // Sanity check - if cycle is way off, fall back to 28
+    if (avgCycle < 20 || avgCycle > 45) avgCycle = 28;
+  }
+  
+  // Average period length
+  let periodLength = 5;
+  const ends = state.cycles.filter(c => c.type === 'end').sort((a,b) => a.date.localeCompare(b.date));
+  if (ends.length > 0) {
+    const pairs = [];
+    starts.forEach(s => {
+      const sDate = parseLocalDate(s.date);
+      const matchingEnd = ends.find(e => {
+        const eDate = parseLocalDate(e.date);
+        const diff = (eDate - sDate)/(1000*60*60*24);
+        return diff >= 0 && diff < 14;
+      });
+      if (matchingEnd) {
+        pairs.push(Math.floor((parseLocalDate(matchingEnd.date) - sDate)/(1000*60*60*24)) + 1);
+      }
+    });
+    if (pairs.length > 0) {
+      periodLength = Math.round(pairs.reduce((a,b)=>a+b,0) / pairs.length);
+      if (periodLength < 2 || periodLength > 10) periodLength = 5;
+    }
+  }
+  
+  // Determine phase
+  let phase, phaseTip;
+  if (dayOfCycle <= periodLength) {
+    phase = '月经期';
+    phaseTip = '注意补铁,多休息';
+  } else if (dayOfCycle <= avgCycle - 16) {
+    phase = '卵泡期';
+    phaseTip = '雌激素升高,体能较好,适合运动';
+  } else if (dayOfCycle <= avgCycle - 12) {
+    phase = '排卵期';
+    phaseTip = '雌激素峰值,肌瘤可能稍胀';
+  } else {
+    phase = '黄体期';
+    phaseTip = '可能水肿、食欲增加,注意控糖';
+  }
+  
+  // Next period prediction
+  const nextStart = new Date(lastStartDate);
+  nextStart.setDate(nextStart.getDate() + avgCycle);
+  const daysToNext = Math.floor((nextStart - today) / (1000*60*60*24));
+  
+  // Ovulation prediction (typically 14 days before next period)
+  const ovulation = new Date(nextStart);
+  ovulation.setDate(ovulation.getDate() - 14);
+  const daysToOvulation = Math.floor((ovulation - today) / (1000*60*60*24));
+  
+  return { 
+    dayOfCycle, avgCycle, periodLength, phase, phaseTip, 
+    daysToNext, daysToOvulation,
+    lastStartDate, nextStart, ovulation,
+    confidence: starts.length >= 3 ? 'high' : 'low'
+  };
+}
+
+// Helper: format date as YYYY-MM-DD
+function fmtDate(d) {
+  return localDateKey(d);
+}
+
+// Helper: format date as 中文
+function fmtDateZh(d) {
+  return `${d.getMonth()+1}月${d.getDate()}日`;
+}
+
+// Calendar state - which month is being viewed
+let calendarMonth = new Date();
+calendarMonth.setDate(1);
+
+function navCalendar(delta) {
+  calendarMonth.setMonth(calendarMonth.getMonth() + delta);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const info = getCycleInfo();
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+  
+  document.getElementById('calendarTitle').textContent = `${year} 年 ${month+1} 月`;
+  
+  // Generate all dates with their states
+  const dayStates = {}; // 'YYYY-MM-DD' -> { period, predicted, fertile, ovulation }
+  
+  // Mark actual period days (from start/end pairs)
+  const starts = state.cycles.filter(c => c.type === 'start').sort((a,b) => a.date.localeCompare(b.date));
+  starts.forEach((s, idx) => {
+    const sDate = parseLocalDate(s.date);
+    // Find matching end
+    const end = state.cycles.find(c => {
+      if (c.type !== 'end') return false;
+      const eDate = parseLocalDate(c.date);
+      const diff = (eDate - sDate)/(1000*60*60*24);
+      return diff >= 0 && diff < 14;
+    });
+    let endDate;
+    if (end) {
+      endDate = parseLocalDate(end.date);
+    } else {
+      // No end recorded - use average period length if this is the latest start,
+      // otherwise assume 5 days
+      const periodLen = info ? info.periodLength : 5;
+      endDate = new Date(sDate);
+      endDate.setDate(endDate.getDate() + periodLen - 1);
+    }
+    
+    // Mark each day in this period
+    const cur = new Date(sDate);
+    while (cur <= endDate) {
+      const key = fmtDate(cur);
+      if (!dayStates[key]) dayStates[key] = {};
+      dayStates[key].period = true;
+      cur.setDate(cur.getDate() + 1);
+    }
+  });
+  
+  // Mark predicted future periods, ovulation, fertile windows
+  if (info && info.confidence) {
+    // Predict next 6 cycles forward
+    let predStart = new Date(info.lastStartDate);
+    for (let i=0; i<6; i++) {
+      // Move to next predicted period start
+      predStart = new Date(predStart);
+      predStart.setDate(predStart.getDate() + info.avgCycle);
+      
+      // Mark predicted period days
+      for (let d=0; d<info.periodLength; d++) {
+        const day = new Date(predStart);
+        day.setDate(day.getDate() + d);
+        const key = fmtDate(day);
+        if (!dayStates[key]) dayStates[key] = {};
+        // Only mark as predicted if not already actual
+        if (!dayStates[key].period) dayStates[key].predicted = true;
+      }
+      
+      // Mark ovulation (14 days before this predicted start)
+      const ov = new Date(predStart);
+      ov.setDate(ov.getDate() - 14);
+      const ovKey = fmtDate(ov);
+      if (!dayStates[ovKey]) dayStates[ovKey] = {};
+      dayStates[ovKey].ovulation = true;
+      
+      // Mark fertile window (5 days before ovulation + ovulation day)
+      for (let d=-5; d<=1; d++) {
+        const fd = new Date(ov);
+        fd.setDate(fd.getDate() + d);
+        const fkey = fmtDate(fd);
+        if (!dayStates[fkey]) dayStates[fkey] = {};
+        if (!dayStates[fkey].ovulation && !dayStates[fkey].period && !dayStates[fkey].predicted) {
+          dayStates[fkey].fertile = true;
+        }
+      }
+    }
+    
+    // Also mark ovulation/fertile for the CURRENT cycle (from last start)
+    const currentNextStart = new Date(info.nextStart);
+    const currentOv = new Date(currentNextStart);
+    currentOv.setDate(currentOv.getDate() - 14);
+    const ovKey = fmtDate(currentOv);
+    if (!dayStates[ovKey]) dayStates[ovKey] = {};
+    if (!dayStates[ovKey].period) dayStates[ovKey].ovulation = true;
+    
+    for (let d=-5; d<=1; d++) {
+      const fd = new Date(currentOv);
+      fd.setDate(fd.getDate() + d);
+      const fkey = fmtDate(fd);
+      if (!dayStates[fkey]) dayStates[fkey] = {};
+      if (!dayStates[fkey].ovulation && !dayStates[fkey].period && !dayStates[fkey].predicted) {
+        dayStates[fkey].fertile = true;
+      }
+    }
+  }
+  
+  // Build calendar grid
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const startDayOfWeek = firstDay.getDay(); // 0 = Sunday
+  const daysInMonth = lastDay.getDate();
+  
+  let html = '';
+  
+  // Empty cells before month starts
+  for (let i=0; i<startDayOfWeek; i++) {
+    html += '<div class="calendar-day empty"></div>';
+  }
+  
+  // Days of month
+  for (let day=1; day<=daysInMonth; day++) {
+    const dateObj = new Date(year, month, day);
+    const dateKey = fmtDate(dateObj);
+    const states = dayStates[dateKey] || {};
+    
+    let classes = ['calendar-day'];
+    if (dateKey === TODAY) classes.push('today');
+    if (states.period) classes.push('period');
+    else if (states.predicted) classes.push('predicted-period');
+    else if (states.ovulation) classes.push('ovulation');
+    else if (states.fertile) classes.push('fertile');
+    
+    html += `<div class="${classes.join(' ')}" onclick="dayTap('${dateKey}')">${day}</div>`;
+  }
+  
+  document.getElementById('calendarGrid').innerHTML = html;
+}
+
+function dayTap(dateKey) {
+  // Quick action: tap a day to record start of period on that day
+  if (confirm(`记录 ${dateKey} 是月经第一天?`)) {
+    state.cycles = state.cycles.filter(c => !(c.date === dateKey && c.type === 'start'));
+    state.cycles.push({ date: dateKey, type: 'start', flow: null });
+    state.cycles.sort((a,b) => a.date.localeCompare(b.date));
+    saveState();
+    renderCycle();
+    renderCycleHistory();
+    showToast('已记录 ✓');
+  }
+}
+
+function renderCycle() {
+  const info = getCycleInfo();
+  const summaryCard = document.getElementById('cycleSummary');
+  const predictionCard = document.getElementById('cyclePrediction');
+  
+  if (!info) {
+    summaryCard.innerHTML = `
+      <div class="cycle-no-data">
+        <div class="cycle-empty-msg">尚未记录月经周期</div>
+        <div style="font-size:12px; color:var(--ink-light);">点下方按钮或月历上的日期开始记录</div>
+      </div>
+    `;
+    predictionCard.innerHTML = '';
+    renderCalendar();
+    return;
+  }
+  
+  // Summary card
+  summaryCard.innerHTML = `
+    <div class="cycle-summary-top">
+      <div class="cycle-summary-block">
+        <div class="cycle-block-label">周期第</div>
+        <div class="cycle-block-value">${info.dayOfCycle}<span class="cycle-block-unit"> 天</span></div>
+        <div class="cycle-block-sub">平均 ${info.avgCycle} 天</div>
+      </div>
+      <div class="cycle-summary-block">
+        <div class="cycle-block-label">下次预计</div>
+        <div class="cycle-block-value">${info.daysToNext >= 0 ? info.daysToNext : 0}<span class="cycle-block-unit"> 天后</span></div>
+        <div class="cycle-block-sub">${fmtDateZh(info.nextStart)}</div>
+      </div>
+    </div>
+    <div class="cycle-phase-badge">
+      <div class="cycle-phase-name">${info.phase}</div>
+      <div class="cycle-phase-tip">${info.phaseTip}</div>
+    </div>
+  `;
+  
+  // Prediction card
+  const ovText = info.daysToOvulation >= 0 
+    ? `${info.daysToOvulation} 天后(${fmtDateZh(info.ovulation)})` 
+    : `已过 ${Math.abs(info.daysToOvulation)} 天`;
+  const periodText = info.daysToNext >= 0 
+    ? `${info.daysToNext} 天后(${fmtDateZh(info.nextStart)})`
+    : `已晚 ${Math.abs(info.daysToNext)} 天`;
+  
+  predictionCard.innerHTML = `
+    <div class="prediction-card">
+      <div class="prediction-label">📅 预测时间</div>
+      <div class="prediction-rows">
+        <div class="prediction-row">
+          <div class="prediction-text">
+            <span class="prediction-icon">✦</span>
+            <span class="prediction-name">下次排卵</span>
+          </div>
+          <div class="prediction-date">${ovText}</div>
+        </div>
+        <div class="prediction-row">
+          <div class="prediction-text">
+            <span class="prediction-icon">🩸</span>
+            <span class="prediction-name">下次月经</span>
+          </div>
+          <div class="prediction-date">${periodText}</div>
+        </div>
+      </div>
+      ${info.confidence === 'low' ? '<div class="prediction-warn">数据较少,预测仅供参考(建议记录 3 个完整周期)</div>' : ''}
+    </div>
+  `;
+  
+  // Render calendar
+  renderCalendar();
+}
+
+function renderCycleHistory() {
+  const container = document.getElementById('cycleHistory');
+  if (state.cycles.length === 0) { container.innerHTML = ''; return; }
+  
+  const sorted = [...state.cycles].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 10);
+  const flowLabels = { light:'少', normal:'正常', heavy:'多', very_heavy:'非常多 ⚠️' };
+  
+  container.innerHTML = `
+    <div class="cycle-history-title">历史记录</div>
+    ${sorted.map(c => `
+      <div class="cycle-history-item">
+        <div>
+          <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; color:var(--ink-soft);">${c.date}</span>
+          <span style="margin-left:10px; font-weight:600; color:${c.type==='start'?'var(--rose)':'var(--ink-soft)'};">
+            ${c.type === 'start' ? '🩸 开始' : '○ 结束'}
+          </span>
+          ${c.flow ? `<span style="margin-left:8px; font-size:11px; color:var(--ink-soft);">经量:${flowLabels[c.flow]}</span>` : ''}
+        </div>
+        <button class="cycle-delete" onclick="deleteCycle('${c.date}','${c.type}')">✕</button>
+      </div>
+    `).join('')}
+  `;
+}
+
+// TRACK
+function saveWeight() {
+  const input = document.getElementById('weightInput');
+  const val = parseFloat(input.value);
+  if (!val || val < 20 || val > 300) { showToast('请输入有效体重'); return; }
+  state.weights.push({ date: TODAY, value: val });
+  saveState();
+  input.value = '';
+  showToast('体重已记录 ✓');
+  updateStats();
+  renderCharts();
+}
+
+function saveLipid() {
+  const ldl = parseInt(document.getElementById('ldlInput').value);
+  const hdl = parseInt(document.getElementById('hdlInput').value);
+  const tc = parseInt(document.getElementById('tcInput').value);
+  const tg = parseInt(document.getElementById('tgInput').value);
+  if (!ldl) { showToast('至少填写 LDL'); return; }
+  state.lipids.push({ date: TODAY, ldl, hdl: hdl||null, tc: tc||null, tg: tg||null });
+  saveState();
+  ['ldlInput','hdlInput','tcInput','tgInput'].forEach(id => document.getElementById(id).value = '');
+  showToast('血脂已记录 ✓');
+  updateStats();
+  renderCharts();
+  renderLipidRecords();
+}
+
+function renderCharts() {
+  renderLineChart('weightChart', state.weights.map(w => ({date:w.date,val:w.value})), 'kg');
+  renderLineChart('ldlChart', state.lipids.map(l => ({date:l.date,val:l.ldl})), 'mg/dL');
+}
+
+function renderLineChart(elementId, data, unit) {
+  const container = document.getElementById(elementId);
+  if (data.length === 0) {
+    container.innerHTML = '<div class="chart-empty">暂无数据,记录后会显示趋势</div>';
+    return;
+  }
+  
+  const w = container.offsetWidth || 320;
+  const h = 140;
+  const padding = { top:20, right:16, bottom:28, left:36 };
+  const innerW = w - padding.left - padding.right;
+  const innerH = h - padding.top - padding.bottom;
+  
+  const vals = data.map(d => d.val);
+  const min = Math.min(...vals) - 2;
+  const max = Math.max(...vals) + 2;
+  const range = max - min || 1;
+  
+  const points = data.map((d,i) => {
+    const x = data.length === 1 ? padding.left + innerW/2 : padding.left + (i/(data.length-1))*innerW;
+    const y = padding.top + innerH - ((d.val-min)/range)*innerH;
+    return { x, y, val:d.val, date:d.date };
+  });
+  
+  let pathD = points.map((p,i) => (i===0?'M':'L') + p.x + ',' + p.y).join(' ');
+  let areaD = pathD + ` L${points[points.length-1].x},${padding.top+innerH} L${points[0].x},${padding.top+innerH} Z`;
+  
+  let svg = `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i=0; i<=3; i++) {
+    const y = padding.top + (i/3)*innerH;
+    const val = (max-(i/3)*range).toFixed(0);
+    svg += `<line x1="${padding.left}" y1="${y}" x2="${w-padding.right}" y2="${y}" stroke="#e8e3d8" stroke-width="1" stroke-dasharray="2,3"/>`;
+    svg += `<text x="${padding.left-6}" y="${y+3}" font-size="9" fill="#8a9690" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas">${val}</text>`;
+  }
+  if (data.length > 1) {
+    svg += `<path d="${areaD}" fill="#d4e4d8" opacity="0.5"/>`;
+    svg += `<path d="${pathD}" fill="none" stroke="#2d5f3f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  points.forEach(p => {
+    svg += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="white" stroke="#2d5f3f" stroke-width="2"/>`;
+    svg += `<text x="${p.x}" y="${p.y-10}" font-size="10" fill="#1a2e1f" text-anchor="middle" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas">${p.val}</text>`;
+  });
+  if (data.length <= 5) {
+    points.forEach(p => {
+      const dateLabel = p.date.slice(5).replace('-','/');
+      svg += `<text x="${p.x}" y="${h-10}" font-size="9" fill="#8a9690" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas">${dateLabel}</text>`;
+    });
+  } else {
+    [0, points.length-1].forEach(i => {
+      const p = points[i];
+      const dateLabel = p.date.slice(5).replace('-','/');
+      svg += `<text x="${p.x}" y="${h-10}" font-size="9" fill="#8a9690" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas">${dateLabel}</text>`;
+    });
+  }
+  svg += '</svg>';
+  container.innerHTML = svg;
+}
+
+function renderLipidRecords() {
+  const container = document.getElementById('lipidRecords');
+  if (state.lipids.length === 0) { container.innerHTML = ''; return; }
+  const recent = [...state.lipids].reverse().slice(0,5);
+  container.innerHTML = recent.map(r => `
+    <div class="record-item">
+      <span class="record-date">${r.date}</span>
+      <div class="record-values">
+        <span style="color:#c47a3a">L:${r.ldl}</span>
+        ${r.hdl ? `<span style="color:#4a8c5f">H:${r.hdl}</span>` : ''}
+        ${r.tg ? `<span style="color:#5a6b5f">T:${r.tg}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// NAVIGATION
+function setupNav() {
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const page = tab.dataset.page;
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('page-'+page).classList.add('active');
+      if (page === 'track') setTimeout(renderCharts, 50);
+      window.scrollTo(0, 0);
+    });
+  });
+  
+  // Close modal on background click
+  document.getElementById('supModal').addEventListener('click', (e) => {
+    if (e.target.id === 'supModal') closeSupModal();
+  });
+  document.getElementById('cycleModal').addEventListener('click', (e) => {
+    if (e.target.id === 'cycleModal') closeCycleModal();
+  });
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function exportData() {
+  const payload = {
+    app: '心血管健康管理',
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    state
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `心血管健康管理备份_${TODAY}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('备份已导出');
+}
+
+function importDataFromFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const importedState = parsed.state || parsed;
+      if (!importedState || typeof importedState !== 'object') throw new Error('Invalid backup');
+      if (!confirm('恢复备份会覆盖当前本机数据,继续吗?')) return;
+      state = { ...createEmptyState(), ...importedState };
+      saveState();
+      renderAll();
+      showToast('备份已恢复 ✓');
+    } catch(e) {
+      showToast('备份文件无法读取');
+    } finally {
+      input.value = '';
+    }
+  };
+  reader.onerror = () => {
+    input.value = '';
+    showToast('备份文件无法读取');
+  };
+  reader.readAsText(file);
+}
+
+function resetData() {
+  if (confirm('确定要清除所有数据吗?此操作不可撤销。')) {
+    state = createEmptyState();
+    saveState();
+    showToast('已清除所有数据');
+    setTimeout(() => location.reload(), 800);
+  }
+}
+
+init();
+if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+window.addEventListener('resize', renderCharts);
+</script>
+</body>
+</html>
